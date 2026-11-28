@@ -31,9 +31,21 @@ public class Map {
 
     public void displayMap() {
         IO.println(mapName + ": Level " + mapLevel);
-        for (Cell[] mapRow : map) {
-            for (int j = 0; j < mapRow.length; j++) {
-                IO.print(mapRow[j]);
+        int rowWidth = String.valueOf(map.length - 1).length();
+        int colWidth = String.valueOf(dimensions[1] - 1).length();
+        String rowFormat = "%" + rowWidth + "s |";
+        String colFormat = " %" + colWidth + "s";
+
+        IO.print(" ".repeat(rowWidth + 2));
+        for (int j = 0; j < dimensions[1]; j++) {
+            IO.print(String.format(colFormat, j));
+        }
+        IO.println();
+
+        for (int i = 0; i < map.length; i++) {
+            IO.print(String.format(rowFormat, i));
+            for (Cell cell : map[i]) {
+                IO.print(String.format(colFormat, cell));
             }
             IO.println();
         }

@@ -67,6 +67,12 @@ public class Player extends Entity {
     void loseBodyDouble(Map map) {
         if (bodyDoubles > 0) {
             bodyDoubles--;
+        } else {
+            int[] position = super.getPosition();
+            map.getCell(position).setOccupied(false);
+            map.getCell(position).removeState("Player");
+            super.setPosition(null);
+            inCheck = false;
         }
     }
 

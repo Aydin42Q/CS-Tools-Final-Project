@@ -4,9 +4,9 @@ import java.util.Arrays;
 public class GameController implements Runnable{
     
     public GameController() {
-
     }
 
+    @Override 
     public void run() {
         boolean game = true;
 
@@ -14,6 +14,8 @@ public class GameController implements Runnable{
         map.displayMap();
         Player player = new Player(map);
         ArrayList<Enemy> enemies = new ArrayList<>();
+        enemies.add(new Enemy.Page(map));
+        enemies.add(new Enemy.Knight(map));
         enemies.add(new Enemy.Page(map));
         enemies.add(new Enemy.Knight(map));
 
@@ -96,6 +98,15 @@ public class GameController implements Runnable{
                 IO.println("Enter a valid move");
             }
 
+            if (player.getPosition() == null) {
+                IO.println("You lost! The Vagabond was taken with no body doubles left.");
+                break;
+            }
+            if (enemies.isEmpty()) {
+                IO.println("You won! You cleared the board.");
+                break;
+            }
+
             for (Enemy enemy : enemies) {
                 int[][] moves = enemy.getAvailableMoves(map);
                 
@@ -112,7 +123,7 @@ public class GameController implements Runnable{
 
     public void moveEnemies(ArrayList<Enemy> enemies, Map map, Player player) {
         
-        for (int i = 0; i < enemies.size(); i++) {
+        for (int i = 0; i < enemies.size() && player.getPosition() != null; i++) {
             Enemy enemy = enemies.get(i);
             if (enemy.getAttack(map) != null) {
                 int bodyDoubles = player.getBodyDoubles();
@@ -124,8 +135,8 @@ public class GameController implements Runnable{
                 i--;
             } else {
                 int[] playerPos = map.getPlayer();
-                int xDiff = 0;
-                int yDiff = 0;
+                int xDiff;
+                int yDiff;
                 int bestDistance = Integer.MAX_VALUE;
                 int[] bestMove = null;
                 for (int[] move : enemy.getAvailableMoves(map)){
