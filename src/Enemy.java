@@ -6,7 +6,7 @@ import java.util.ArrayList;
  * This class handles the spawning and capture rules shared by all enemies.
  *
  * @author Aydin Qazi
- * @version Nov 28, 2026
+ * @version Nov 29, 2026
  */
 public abstract class Enemy extends Entity {
     private final String enemyType;
@@ -19,9 +19,13 @@ public abstract class Enemy extends Entity {
     }
 
     public static int[] getSpawn(Map map) {
-        int x = map.getDimensions()[0];
         // Enemies start in the upper half of the board.
-        return map.getSpawn(1, x - (x/2) - 1);
+        return map.getSpawn(1, getLastSpawnRow(map));
+    }
+
+    static int getLastSpawnRow(Map map) {
+        int x = map.getDimensions()[0];
+        return x - (x/2) - 1;
     }
 
     @Override

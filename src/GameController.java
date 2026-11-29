@@ -1,48 +1,76 @@
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Random;
 
 /**
  * CS Tools Final Project, GameController class
  *
  * This class runs the game loop and handles player input, enemy turns,
- * win and loss messages, and restarting after a board is cleared.
+ * win and loss messages, and moving to the next level.
  *
  * @author Aydin Qazi
  *
- * @version Nov 28, 2026
+ * @version Nov 29, 2026
  *
  */
 public class GameController implements Runnable{
-    
+    private static final int FINAL_LEVEL = 5;
+    private static final int[] SKIP_MOVE = new int[0];
+
     public GameController() {
     }
 
     @Override 
     public void run() {
-        while (playBoard()) {
-            if (!restartBoard()) {
-                break;
+        MapGenerator mapGenerator = new MapGenerator();
+        int bodyDoubles = Player.MAX_BODY_DOUBLES;
+        for (int level = 1; level <= FINAL_LEVEL; level++) {
+            Map map;
+            Player player;
+            ArrayList<Enemy> enemies;
+            try {
+                map = mapGenerator.createMap(level);
+                player = new Player(map, bodyDoubles);
+                enemies = spawnEnemies(map, level);
+            } catch (IllegalStateException e) {
+                IO.println("Could not start the board. " + e.getMessage());
+                return;
+            }
+            if (!playBoard(map, player, enemies, level)) {
+                return;
+            }
+
+            if (level < FINAL_LEVEL) {
+                bodyDoubles = Math.min(Player.MAX_BODY_DOUBLES, player.getBodyDoubles() + 1);
             }
         }
+        IO.println("You won! You cleared all " + FINAL_LEVEL + " levels.");
     }
 
-    // A board clear returns true so the player can choose to restart.
-    boolean playBoard() {
-        Map map = new Map(new int[]{10, 10}, "test", -1);
-        map.displayMap();
-        Player player;
-        ArrayList<Enemy> enemies = new ArrayList<>();
-        try {
-            player = new Player(map);
-            enemies.add(new Enemy.Page(map));
-            enemies.add(new Enemy.Knight(map));
-            enemies.add(new Enemy.Page(map));
-            enemies.add(new Enemy.Knight(map));
-        } catch (IllegalStateException e) {
-            IO.println("Could not start the board. " + e.getMessage());
-            return false;
+    ArrayList<Enemy> spawnEnemies(Map map, int level) {
+        int spawnTiles = map.getSpawnTiles(1, Enemy.getLastSpawnRow(map)).size();
+        int spawnTokens = spawnTiles / (7 - level);
+        if (spawnTokens > spawnTiles) {
+            throw new IllegalStateException("Not enough free enemy spawn tiles for level " + level + ".");
         }
 
+        ArrayList<Enemy> enemies = new ArrayList<>();
+        Random random = new Random();
+        while (spawnTokens > 0) {
+            // A single token can only buy a Page.
+            if (spawnTokens == 1 || random.nextInt(3) < 2) {
+                enemies.add(new Enemy.Page(map));
+                spawnTokens--;
+            } else {
+                enemies.add(new Enemy.Knight(map));
+                spawnTokens -= 2;
+            }
+        }
+        return enemies;
+    }
+
+    // Clearing or skipping the board lets the game advance.
+    boolean playBoard(Map map, Player player, ArrayList<Enemy> enemies, int level) {
         for (Enemy enemy : enemies) {
             IO.println(enemy.getClass().getSimpleName() + " spawned at " +
                 Arrays.toString(enemy.getPosition()));
@@ -80,6 +108,10 @@ public class GameController implements Runnable{
             if (move == null) {
                 return false;
             }
+            if (move == SKIP_MOVE) {
+                IO.println("Skipped level " + level + ".");
+                return true;
+            }
             // Clear the old markers before any pieces move.
             for (Enemy enemy : enemies) {
                 int[][] moves = enemy.getAvailableMoves(map);
@@ -113,8 +145,8 @@ public class GameController implements Runnable{
                 return false;
             }
             if (enemies.isEmpty()) {
-                IO.println("You won! You cleared the board.");
-                return true;
+                IO.println("Level " + level + " cleared!");
+                return level == FINAL_LEVEL || continueToNextLevel();
             }
 
             for (Enemy enemy : enemies) {
@@ -142,6 +174,9 @@ public class GameController implements Runnable{
             String input = IO.readln();
             if (input == null || input.strip().equalsIgnoreCase("Exit")) {
                 return null;
+            }
+            if (input.strip().equalsIgnoreCase("Skip")) {
+                return SKIP_MOVE;
             }
             int[] move = getMove(input);
             if (move == null) {
@@ -173,22 +208,16 @@ public class GameController implements Runnable{
         }
     }
 
-    private boolean restartBoard() {
+    private boolean continueToNextLevel() {
         while (true) {
-            IO.println("Play again? (y/N)");
+            IO.println("Press Enter to continue, or type Exit.");
             String answer = IO.readln();
-            if (answer == null) {
+            if (answer == null || answer.strip().equalsIgnoreCase("Exit")) {
                 return false;
             }
-            answer = answer.strip();
-            if (answer.equalsIgnoreCase("yes") || answer.equalsIgnoreCase("y")) {
+            if (answer.isBlank() || answer.strip().equalsIgnoreCase("Skip")) {
                 return true;
             }
-            if (answer.isEmpty() || answer.equalsIgnoreCase("no") || answer.equalsIgnoreCase("n") ||
-                answer.equalsIgnoreCase("exit")) {
-                return false;
-            }
-            IO.println("Enter yes to play again or no to exit.");
         }
     }
 

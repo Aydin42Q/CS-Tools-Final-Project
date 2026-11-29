@@ -1,11 +1,15 @@
 import java.time.Duration;
+import java.util.ArrayList;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * CS Tools Final Project, SpawnTest class
@@ -55,6 +59,45 @@ public class SpawnTest {
 
         assertThrows(IllegalStateException.class, () -> Player.getSpawn(map));
         assertThrows(IllegalStateException.class, () -> Enemy.getSpawn(map));
+    }
+
+    @Test
+    void enemyBudgetUsesOnlyFreeSquaresInTheStartingRegion() {
+        int level = 3;
+        Map map = new Map(new int[]{9, 9}, "test", level);
+        Player player = new Player(map);
+        int[] playerPosition = {4, 1};
+        player.move(playerPosition, map);
+        for (int col = 1; col <= 3; col++) {
+            map.getCell(new int[]{1, col}).addState("inaccessible");
+        }
+        map.getCell(new int[]{2, 1}).setOccupied(true);
+
+        ArrayList<Enemy> enemies = new GameController().spawnEnemies(map, level);
+
+        boolean[][] occupied = new boolean[9][9];
+        occupied[4][1] = true;
+        occupied[2][1] = true;
+        int tokens = 0;
+        for (Enemy enemy : enemies) {
+            int[] position = enemy.getPosition();
+            int row = position[0];
+            int col = position[1];
+            assertTrue(row >= 1 && row <= 4 && col >= 1 && col <= 7);
+            assertTrue(map.getCell(position).isTraverseable());
+            assertTrue(map.getCell(position).getOccupied());
+            assertFalse(occupied[row][col]);
+            occupied[row][col] = true;
+            if (enemy instanceof Enemy.Page) {
+                tokens++;
+            } else {
+                assertInstanceOf(Enemy.Knight.class, enemy);
+                tokens += 2;
+            }
+        }
+        // Level 3 divides its 23 free squares by four, which gives five tokens.
+        assertEquals(5, tokens);
+        assertEquals("V", map.getCell(playerPosition).toString());
     }
 
     private Map mapWithOneFreeSquarePerRegion() {
