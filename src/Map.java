@@ -7,7 +7,7 @@ import java.util.Random;
  * This class stores the board and displays its tiles and coordinates in the terminal.
  *
  * @author Aydin Qazi
- * @version Nov 28, 2026
+ * @version Nov 29, 2026
  */
 public class Map {
     private Cell[][] map;
@@ -66,6 +66,16 @@ public class Map {
     }
 
     int[] getSpawn(int firstRow, int lastRow) {
+        ArrayList<int[]> spawnTiles = getSpawnTiles(firstRow, lastRow);
+        if (spawnTiles.isEmpty()) {
+            throw new IllegalStateException("No free spawn tiles in rows " + firstRow + " through " + lastRow + ".");
+        }
+
+        Random random = new Random();
+        return spawnTiles.get(random.nextInt(spawnTiles.size()));
+    }
+
+    ArrayList<int[]> getSpawnTiles(int firstRow, int lastRow) {
         if (dimensions[0] < 3 || dimensions[1] < 3) {
             throw new IllegalStateException("No free spawn tiles. The board must be at least 3 rows by 3 columns.");
         }
@@ -82,12 +92,7 @@ public class Map {
             }
         }
 
-        if (spawnTiles.isEmpty()) {
-            throw new IllegalStateException("No free spawn tiles in rows " + firstRow + " through " + lastRow + ".");
-        }
-
-        Random random = new Random();
-        return spawnTiles.get(random.nextInt(spawnTiles.size()));
+        return spawnTiles;
     }
 
     public int[] getPlayer() {
@@ -160,7 +165,7 @@ public class Map {
             } else if (!isOccupied) {
                 switch (state.get(0)) {
                     case "border" -> {return "*";}
-                    case "terrain" -> {return "O";}
+                    case "terrain" -> {return isTraverseable() ? "O" : "#";}
                     default -> {return null;}
                 }
             } else {

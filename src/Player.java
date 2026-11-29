@@ -8,15 +8,21 @@ import java.util.ArrayList;
  *
  * @author Aydin Qazi
  *
- * @version Nov 28, 2026
+ * @version Nov 29, 2026
  *
  */
 public class Player extends Entity {
-    private int bodyDoubles = 3;
+    static final int MAX_BODY_DOUBLES = 3;
+    private int bodyDoubles;
     private boolean inCheck;
 
     public Player(Map map) {
+        this(map, MAX_BODY_DOUBLES);
+    }
+
+    public Player(Map map, int bodyDoubles) {
         super(getSpawn(map));
+        this.bodyDoubles = bodyDoubles;
         map.getCell(super.getPosition()).setOccupied(true);
         map.getCell(super.getPosition()).addState("Player");
         
@@ -60,7 +66,7 @@ public class Player extends Entity {
         this.inCheck = inCheck;
     }
 
-    void loseBodyDouble(Map map) {
+    public void loseBodyDouble(Map map) {
         if (bodyDoubles > 0) {
             bodyDoubles--;
         } else {
