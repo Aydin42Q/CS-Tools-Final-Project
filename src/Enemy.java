@@ -1,6 +1,13 @@
 import java.util.ArrayList;
-import java.util.Random;
 
+/**
+ * CS Tools Final Project, Enemy class
+ *
+ * This class handles the spawning and capture rules shared by all enemies.
+ *
+ * @author Aydin Qazi
+ * @version Nov 28, 2026
+ */
 public abstract class Enemy extends Entity {
     private final String enemyType;
 
@@ -12,29 +19,16 @@ public abstract class Enemy extends Entity {
     }
 
     public static int[] getSpawn(Map map) {
-        int[] dimensions = map.getDimensions();
-        int x = dimensions[0];
-        int y = dimensions[1];
-
-        Random random = new Random();
-        int row = 1 + random.nextInt(x - (x/2) - 1);
-        int col = 1 + random.nextInt(y - 1);
-        while (true) {
-            if (map.getCell(new int[]{row, col}).getOccupied() || 
-                !map.getCell(new int[]{row, col}).isTraverseable()) {
-                row = 1 + random.nextInt(x - (x/2) - 1);
-                col = 1 + random.nextInt(y - 2);
-            } else {
-                break;
-            }
-        }
-        return new int[]{row, col};
+        int x = map.getDimensions()[0];
+        // Enemies start in the upper half of the board.
+        return map.getSpawn(1, x - (x/2) - 1);
     }
 
     @Override
     public void take(Entity entity, Map map) {
         if (super.getPosition() != null && entity instanceof Player player && player.getPosition() != null) {
             player.loseBodyDouble(map);
+            // The attacker is removed even when the Vagabond has a body double.
             remove(map);
         }
     }
@@ -45,8 +39,17 @@ public abstract class Enemy extends Entity {
         super.setPosition(null);
     }
 
+    // Return the Vagabond's position when it can be captured, or null otherwise.
     public abstract int[] getAttack(Map map);
 
+    /**
+     * CS Tools Final Project, Page class
+     *
+     * This class represents an enemy that moves one square horizontally or vertically and captures diagonally.
+     *
+     * @author Aydin Qazi
+     * @version Nov 28, 2026
+     */
     public static class Page extends Enemy {
 
         public Page(Map map) {
@@ -86,6 +89,7 @@ public abstract class Enemy extends Entity {
             return moves.toArray(new int[0][0]);
         }
 
+        @Override
         public int[] getAttack(Map map) {
             int[] position = super.getPosition();
             int x = position[0];
@@ -105,6 +109,14 @@ public abstract class Enemy extends Entity {
         }
     }
 
+    /**
+     * CS Tools Final Project, Knight class
+     *
+     * This class represents an enemy that jumps in an L shape to move or capture.
+     *
+     * @author Aydin Qazi
+     * @version Nov 28, 2026
+     */
     public static class Knight extends Enemy {
 
         public Knight(Map map) {
@@ -150,6 +162,7 @@ public abstract class Enemy extends Entity {
             return moves.toArray(new int[0][0]);
         }
 
+        @Override
         public int[] getAttack(Map map) {
             int[] dimensions = map.getDimensions();
             int xMax = dimensions[0];

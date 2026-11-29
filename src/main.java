@@ -1,11 +1,9 @@
 
+/**
+ * Starts the terminal game.
+ *
+ * @param args command-line arguments
+ */
 public static void main(String[] args) {
-    Thread game = new Thread(new GameController());
-    game.start();
-    try {
-        game.join();
-    } catch (Exception e) {
-    }
-    
-    
+    new GameController().run();
 }

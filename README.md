@@ -1,128 +1,97 @@
 # Aydin Qazi's CS Tools Final Project (Java Chess Roguelike Dungeon Crawler)
 
-## Project Overview
+A single-player terminal game where the Vagabond moves like a chess king and clears a board of enemies.
 
-This project is a chess-inspired, turn-based roguelike dungeon crawler developed primarily using Java's standard library. The player controls the Vagabond (`V`), who moves like a chess King and must clear each board by defeating all the enemies.
+## The Problem
 
-Each board contains obstacles and enemies based on chess pieces. Enemies follow their respective movement patterns and have different cooldowns between turns. The player must avoid enemy attacks, capture enemy pieces, and manage a limited number of body doubles to survive.
+I wanted to turn chess movement into a single-player game where the player has to decide which pieces to capture and when to risk a body double. I built the project to practice object-oriented programming, collision detection, and managing a turn-based game in Java.
 
-The goal of this project is to create a functional strategy game while gaining experience with object-oriented programming, collision detection, enemy AI, turn-based combat, and game state management.
+## How It Works
 
-## Changes from Original Plan
+I started with a dungeon made of rooms and corridors, then switched to a chess board so I could get one board working first. The current game uses a fixed 10×10 test board with random starting positions for the Vagabond, two Pages, and two Knights.
 
-The project was originally planned as a procedurally generated dungeon crawler where the player would explore rooms and corridors, fight enemies, and find an exit.
+`GameController` sets up the board, reads a player move, resolves captures, and then gives the remaining enemies their turns. `Map` stores the tiles and displays the board. `Player` and `Enemy` extend `Entity`, which stores their positions. Each piece supplies its own movement rules.
 
-I decided to change the game into a chess-themed roguelike dungeon crawler, where each level is a chess board that the player must clear before moving on.
+![System diagram showing the game loop, board, and piece classes](docs/CSToolsSystemDiagram.drawio.png)
 
-The main changes are:
-
-- **Level Design:** Instead of rooms and corridors, levels will consist of chess-style boards with obstacles and enemies.
-- **Player Movement:** The player now controls the Vagabond, who moves like a chess King.
-- **Objective:** Rather than finding an exit, the player must capture every enemy on the board.
-- **Enemies:** Enemies are based on chess pieces and move according to their respective rules, with cooldowns determining how often they can act.
-- **Combat:** Instead of a traditional health system, the player has three body doubles that act as lives. When an enemy captures the player, it sacrifices itself and removes one body double.
-- **Check:** Enemies can put the player in check, even while on cooldown. Unlike normal chess, the player can move into check or stay there.
-- **Procedural Generation:** Random board generation has been moved to a later version so I can focus on getting the basic game working first.
-
-Although the gameplay has changed, much of the original project still applies. The board representation and terminal display can still be used, and the project will continue to focus on enemy AI, collision detection, and object-oriented programming.
-
-## Minimum Viable Product (MVP)
-
-The first version will include:
-
-1. **Board Representation:** Display a chess-style board containing obstacles, enemies, and the player using ASCII characters.
-2. **Player Movement:** Allow the Vagabond to move like a chess King using terminal commands, while preventing movement outside the board or through obstacles.
-3. **Enemy Movement:** Implement chess-based movement patterns and individual turn cooldowns for enemies.
-4. **Combat:** Allow the player to capture enemies instantly. Enemies that successfully capture the player will remove one body double and sacrifice themselves.
-5. **Check System:** Detect when the player is in check, while still allowing movement into or through threatened positions.
-6. **Win/Loss Conditions:** The player clears the board by eliminating all enemies and loses when captured without any body doubles remaining.
-7. **Terminal Interface:** Display the board and relevant game information while accepting player inputs.
-
-The MVP will focus on making a single board fully playable before adding randomized levels and upgrades.
-
-### Enemy Types
-
-Enemies will be based on traditional chess pieces, with some changes to their movement and behavior.
-
-| Enemy | Movement | Action Frequency |
-|---|---|---|
-| Page | One square horizontally or diagonally | Every turn |
-| Knight | Standard chess Knight movement | Every turn |
-| Bishop | Standard diagonal movement | Every 2 turns |
-| Rook | Standard horizontal/vertical movement | Every 2 turns |
-| Queen | Combined Bishop and Rook movement | Every 3 turns |
-
-Each enemy will have its own cooldown determining when it can move.
-
-Enemies can still put the player in check while on cooldown, but they cannot capture the player until they are able to act again.
-
-### Combat Mechanics
-
-Combat will use a combination of chess captures and a limited number of lives.
-
-- The Vagabond starts with three body doubles.
-- Moving onto an enemy's square captures it immediately.
-- When an enemy captures the Vagabond, the enemy is removed and one body double is lost.
-- If the Vagabond is captured with no body doubles remaining, the game ends.
-- All enemies can put the Vagabond in check based on their movement patterns.
-- Being in check does not cause damage by itself.
-- The player can choose to remain in check, potentially sacrificing a body double to remove a dangerous enemy.
-
-## Future Plans (V2.0+)
-
-After the MVP is complete, potential improvements include:
-
-- **Procedural Board Generation:** Generate boards of different sizes with randomized obstacles and enemy placements.
-- **Roguelike Progression:** Add multiple levels with increasing difficulty and different enemy arrangements.
-- **Player Upgrades:** Allow the Vagabond to gain abilities between boards, such as moving twice as far while in check.
-- **Advanced Enemy AI:** Improve enemy movement and decision-making.
-- **Graphical User Interface:** Replace the terminal display with a dedicated graphical application.
-- **Sprites and Animations:** Add visual representations of the player, enemies, and board.
-
-### Features Outside Project Scope
-
-The following features will not be implemented as part of the current project:
-
-- Multiplayer functionality
-- Permanent character leveling and skill trees
-- Save states and loading previous sessions
-- Inventory, equipment, and crafting systems
+- The Vagabond (`V`) moves one square in any direction and captures an enemy by moving onto its square.
+- Pages (`P`) move one square horizontally or vertically and capture diagonally. Knights (`N`) move and capture in an L shape.
+- The Vagabond starts with three body doubles. When an enemy captures the Vagabond, the enemy sacrifices itself and removes one double. A capture at zero doubles ends the game.
+- `X` shows where an enemy can move. Check uses each enemy's capture pattern and warns the player, who can still move into or stay in check.
+- Clearing every enemy wins the board. After a win, enter `y` or `yes` to play the test board again with fresh spawns and three body doubles.
 
 ## Tech Stack
 
-### Programming Language
-- **Java 25**
+| Category | What I used |
+| --- | --- |
+| Language | Java 25 |
+| Libraries | Java standard library (`ArrayList`, `Arrays`, `Random`, and `IO`) for game logic and terminal input and output. JUnit Jupiter 6.0.1 for tests. |
+| Tools | Apache Maven for builds and tests, Git and GitHub for version control, and Visual Studio Code for development. |
+| Data storage | A two-dimensional array of `Map.Cell` objects for the board, an `ArrayList` for enemies, and Java objects for the player and enemy state. Game state lives in memory for the current run. |
 
-### Libraries and Utilities
-- `java.util.Random` — Random number generation for future board layouts and enemy placement.
-- `java.util.ArrayList` — Storage and management of enemies and other game objects.
-- `java.util.Scanner` — Reading player input from the terminal.
-- `java.lang.System` — Printing the board and game information to the terminal.
+## Setup and Run
 
-### Development Tools
-- Visual Studio Code with Java extensions
-- Git and GitHub for version control
-- Java Development Kit (JDK) 25
+1. Install Git, JDK 25, and Apache Maven. Add their commands to your `PATH` and set `JAVA_HOME` to your JDK 25 folder. Open a new terminal and check that both `java -version` and `mvn -version` report Java 25. [Git installation](https://git-scm.com/install/) · [JDK 25 downloads](https://adoptium.net/temurin/releases/?version=25) · [Maven installation](https://maven.apache.org/install.html)
 
-### Data Storage
-- A two-dimensional array will represent the game board.
-- Java objects and collections will store player information, enemies, cooldowns, and other game data.
-- All information will be stored in memory during gameplay.
-- No database or persistent storage is required for the MVP.
+2. Clone the repository and open its folder in your terminal.
 
-### External Data Sources
+   ```sh
+   git clone https://github.com/Aydin42Q/CS-Tools-Final-Project.git
+   cd CS-Tools-Final-Project
+   ```
 
-None. The game will operate entirely offline without external APIs, web services, or internet connectivity.
+3. Compile and start the game. Maven may need an internet connection to download dependencies on the first build. The game runs locally after that.
 
-## Development Milestones
+   ```sh
+   mvn compile
+   java -cp target/classes main
+   ```
 
-1. **Project Setup:** Initialize the Git repository and establish the project structure.
-2. **Board Representation:** Implement a two-dimensional board and terminal rendering using ASCII characters.
-3. **Player Movement:** Implement Vagabond movement, terminal input, and collision detection.
-4. **Enemy Placement:** Implement enemy spawning and placement on valid board tiles.
-5. **Enemy Movement:** Implement chess-based movement patterns, turn-based behavior, and individual cooldowns.
-6. **Combat and Check:** Implement captures, body doubles, and detection of threatened positions.
-7. **Game Completion:** Implement win/loss conditions and game restarting.
-8. **Testing and Documentation:** Test game mechanics, fix bugs, and finalize the MVP.
+4. Run the JUnit tests from the same folder.
 
-Procedural generation, upgrades, and other roguelike features will be added after the basic game is working.
+   ```sh
+   mvn test
+   ```
+
+### Example Run
+
+Enter a move as `row,column` or `row column`, using the row on the left and the column across the top. `+` marks an open move, `O` is open terrain, and `*` is the border. Type `Exit` to quit.
+
+In this run, I entered `4,6` to capture a Page. The starting positions change each run, so use the moves listed on your board.
+
+```text
+test: Level -1
+    0 1 2 3 4 5 6 7 8 9
+0 | * * * * * * * * * *
+1 | * N O O O X O O O *
+2 | * O O N O O O O O *
+3 | * X X P X X X O O *
+4 | * O X X X X P X O *
+5 | * O O O O + V + O *
+6 | * O O O O + + + O *
+7 | * O O O O O O O O *
+8 | * O O O O O O O O *
+9 | * * * * * * * * * *
+Body Doubles: 3
+Enter a move from the list (row,column), or Exit.
+4,5 4,6 4,7 5,5 5,7 6,5 6,6 6,7
+4,6
+You took a Page.
+```
+
+## Roadmap
+
+- [x] Set up the Java project and Maven build.
+- [x] Display a numbered board and validate coordinate input.
+- [x] Add random spawns and movement rules for Pages and Knights.
+- [x] Add captures, body doubles, check warnings, and win and loss conditions.
+- [x] Let the player restart after clearing the board.
+- [x] Add 11 JUnit tests for input, spawning, and combat.
+- [ ] Generate new boards and let the player progress through levels.
+- [ ] Add interior obstacles, Bishops, Rooks, Queens, and turn cooldowns.
+- [ ] Add player upgrades and improve enemy AI.
+- [ ] Add a graphical interface, sprites, and animations.
+
+## Demo
+
+<!-- Add the video walkthrough link here. -->
