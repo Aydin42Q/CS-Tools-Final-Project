@@ -16,10 +16,23 @@ I started with a dungeon made of rooms and corridors, then switched to a chess b
 
 - The Vagabond (`V`) moves one square in any direction and captures an enemy by moving onto its square.
 - Pages (`P`) move one square horizontally or vertically and capture diagonally. Knights (`N`) move and capture in an L shape.
-- The enemy spawn budget is `free spawn tiles / (7 - level)`, rounded down. The budget counts open, unoccupied tiles in the enemy spawn area after the Vagabond is placed. Pages cost one token and Knights cost two. When both are affordable, a Page is picked two times out of three.
+- Rooks (`R`) move along rows and columns. Bishops (`B`) move diagonally, and Queens (`Q`) can do both. Walls and occupied tiles stop their movement.
+- Every enemy can act on its first turn. Pages and Knights act every turn, Rooks and Bishops every two turns, and Queens every three turns. An enemy can still give check while on cooldown.
 - The Vagabond starts with three body doubles. When an enemy captures the Vagabond, the enemy sacrifices itself and removes one double. A capture at zero doubles ends the game.
 - `X` shows where an enemy can move. Check uses each enemy's capture pattern and warns the player, who can still move into or stay in check.
 - Clearing every enemy clears the level. Press Enter to advance and recover one body double, up to three. Clearing level 5 wins the game.
+
+### Enemy Spawning
+
+The enemy spawn budget is `free spawn tiles / (7 - level)`, rounded down. It counts open, unoccupied tiles in the enemy spawn area after the Vagabond is placed. Pages cost one token, Knights cost two, Rooks and Bishops cost three, and Queens cost five.
+
+Each roll uses the weights of the pieces that can still be afforded.
+
+| Levels | Page | Knight | Rook | Bishop | Queen |
+| --- | --- | --- | --- | --- | --- |
+| 1–2 | 2 | 1 | 0 | 0 | 0 |
+| 3–4 | 3 | 2 | 2 | 2 | 0 |
+| 5 | 4 | 2 | 2 | 2 | 1 |
 
 ## Tech Stack
 
@@ -93,10 +106,10 @@ You took a Page.
 - [x] Add win and loss conditions and format the board.
 - [x] Finish MVP polish with bug fixes, board restart, and JUnit tests.
 - [x] Generate boards with interior walls and add five-level progression.
-- [ ] Add Bishops, Rooks, Queens, and turn cooldowns.
+- [x] Add Bishops, Rooks, Queens, and turn cooldowns.
 - [ ] Add player upgrades and improve enemy AI.
 - [ ] Add a graphical interface, sprites, and animations.
 
 ## Demo
 
-<!-- Add the video walkthrough link here. -->
+https://youtu.be/4m2OIhEvPME

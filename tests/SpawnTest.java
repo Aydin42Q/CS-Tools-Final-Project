@@ -1,15 +1,13 @@
 import java.time.Duration;
 import java.util.ArrayList;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 /**
  * CS Tools Final Project, SpawnTest class
@@ -90,14 +88,25 @@ public class SpawnTest {
             occupied[row][col] = true;
             if (enemy instanceof Enemy.Page) {
                 tokens++;
-            } else {
-                assertInstanceOf(Enemy.Knight.class, enemy);
+            } else if (enemy instanceof Enemy.Knight) {
                 tokens += 2;
+            } else {
+                assertTrue(enemy instanceof Enemy.Rook || enemy instanceof Enemy.Bishop);
+                tokens += 3;
             }
         }
         // Level 3 divides its 23 free squares by four, which gives five tokens.
         assertEquals(5, tokens);
         assertEquals("V", map.getCell(playerPosition).toString());
+    }
+
+    @Test
+    void enemySpawnWeightsChangeAtLevelsThreeAndFive() {
+        int[][] weights = {{2, 1, 0, 0, 0}, {2, 1, 0, 0, 0}, {3, 2, 2, 2, 0},
+            {3, 2, 2, 2, 0}, {4, 2, 2, 2, 1}};
+        for (int level = 1; level <= weights.length; level++) {
+            assertArrayEquals(weights[level - 1], GameController.getSpawnWeights(level), "Level " + level);
+        }
     }
 
     private Map mapWithOneFreeSquarePerRegion() {

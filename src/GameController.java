@@ -55,18 +55,44 @@ public class GameController implements Runnable{
         }
 
         ArrayList<Enemy> enemies = new ArrayList<>();
+        // Costs and weights follow the order Page, Knight, Rook, Bishop, Queen.
+        int[] costs = {1, 2, 3, 3, 5};
+        int[] weights = getSpawnWeights(level);
         Random random = new Random();
         while (spawnTokens > 0) {
-            // A single token can only buy a Page.
-            if (spawnTokens == 1 || random.nextInt(3) < 2) {
-                enemies.add(new Enemy.Page(map));
-                spawnTokens--;
-            } else {
-                enemies.add(new Enemy.Knight(map));
-                spawnTokens -= 2;
+            int totalWeight = 0;
+            // Only include pieces that fit in the remaining budget.
+            for (int i = 0; i < costs.length && costs[i] <= spawnTokens; i++) {
+                totalWeight += weights[i];
             }
+
+            int roll = random.nextInt(totalWeight);
+            int choice = 0;
+            while (roll >= weights[choice]) {
+                roll -= weights[choice];
+                choice++;
+            }
+            switch (choice) {
+                case 0 -> enemies.add(new Enemy.Page(map));
+                case 1 -> enemies.add(new Enemy.Knight(map));
+                case 2 -> enemies.add(new Enemy.Rook(map));
+                case 3 -> enemies.add(new Enemy.Bishop(map));
+                case 4 -> enemies.add(new Enemy.Queen(map));
+                default -> throw new IllegalStateException("No enemy was selected.");
+            }
+            spawnTokens -= costs[choice];
         }
         return enemies;
+    }
+
+    static int[] getSpawnWeights(int level) {
+        if (level == FINAL_LEVEL) {
+            return new int[]{4, 2, 2, 2, 1};
+        }
+        if (level >= 3) {
+            return new int[]{3, 2, 2, 2, 0};
+        }
+        return new int[]{2, 1, 0, 0, 0};
     }
 
     // Clearing or skipping the board lets the game advance.
@@ -225,6 +251,9 @@ public class GameController implements Runnable{
         
         for (int i = 0; i < enemies.size() && player.getPosition() != null; i++) {
             Enemy enemy = enemies.get(i);
+            if (!enemy.canActThisTurn()) {
+                continue;
+            }
             if (enemy.getAttack(map) != null) {
                 int bodyDoubles = player.getBodyDoubles();
                 enemy.take(player, map);

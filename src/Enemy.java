@@ -10,12 +10,29 @@ import java.util.ArrayList;
  */
 public abstract class Enemy extends Entity {
     private final String enemyType;
+    private final int turnInterval;
+    private int turnsUntilAct;
 
     public Enemy(Map map, String enemyType) {
+        this(map, enemyType, 1);
+    }
+
+    private Enemy(Map map, String enemyType, int turnInterval) {
         super(getSpawn(map));
         this.enemyType = enemyType;
+        this.turnInterval = turnInterval;
         map.getCell(super.getPosition()).setOccupied(true);
         map.getCell(super.getPosition()).addState(enemyType);
+    }
+
+    // A zero countdown lets a piece act on its first turn.
+    boolean canActThisTurn() {
+        if (turnsUntilAct > 0) {
+            turnsUntilAct--;
+            return false;
+        }
+        turnsUntilAct = turnInterval - 1;
+        return true;
     }
 
     public static int[] getSpawn(Map map) {
@@ -190,6 +207,134 @@ public abstract class Enemy extends Entity {
             }
 
             return null;
+        }
+    }
+
+    /**
+     * CS Tools Final Project, SlidingEnemy class
+     *
+     * This class shares straight and diagonal movement for Bishops, Rooks, and Queens.
+     *
+     * @author Aydin Qazi
+     * @version Nov 29, 2026
+     */
+    private abstract static class SlidingEnemy extends Enemy {
+        private final int[][] directions;
+
+        private SlidingEnemy(Map map, String enemyType, int turnInterval, int[][] directions) {
+            super(map, enemyType, turnInterval);
+            this.directions = directions;
+        }
+
+        @Override
+        public void move(int[] position, Map map) {
+            int[] old = super.getPosition();
+            map.getCell(old).setOccupied(false);
+            map.getCell(old).removeState(super.enemyType);
+            map.getCell(position).setOccupied(true);
+            map.getCell(position).addState(super.enemyType);
+            super.setPosition(position);
+        }
+
+        @Override
+        public int[][] getAvailableMoves(Map map) {
+            ArrayList<int[]> moves = new ArrayList<>();
+            for (int[] position : getReachableTiles(map)) {
+                if (!map.getCell(position).getOccupied()) {
+                    moves.add(position);
+                }
+            }
+            return moves.toArray(new int[0][0]);
+        }
+
+        @Override
+        public int[] getAttack(Map map) {
+            for (int[] position : getReachableTiles(map)) {
+                Map.Cell cell = map.getCell(position);
+                if (cell.getOccupied()) {
+                    for (String state : cell.getState()) {
+                        if (state.equals("Player")) {
+                            return position;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        private ArrayList<int[]> getReachableTiles(Map map) {
+            ArrayList<int[]> tiles = new ArrayList<>();
+            int[] dimensions = map.getDimensions();
+            int[] position = super.getPosition();
+
+            for (int[] direction : directions) {
+                int row = position[0] + direction[0];
+                int col = position[1] + direction[1];
+                while (row > 0 && row < dimensions[0] - 1 &&
+                    col > 0 && col < dimensions[1] - 1) {
+                    int[] next = {row, col};
+                    Map.Cell cell = map.getCell(next);
+                    if (!cell.isTraverseable()) {
+                        break;
+                    }
+                    tiles.add(next);
+                    // The first piece stops the ray. It can be captured if it is the Vagabond.
+                    if (cell.getOccupied()) {
+                        break;
+                    }
+                    row += direction[0];
+                    col += direction[1];
+                }
+            }
+            return tiles;
+        }
+    }
+
+    /**
+     * CS Tools Final Project, Bishop class
+     *
+     * This class represents an enemy that moves and captures diagonally.
+     *
+     * @author Aydin Qazi
+     * @version Nov 29, 2026
+     */
+    public static class Bishop extends SlidingEnemy {
+
+        public Bishop(Map map) {
+            super(map, "Bishop", 2, new int[][]{{-1, -1}, {-1, 1}, {1, -1}, {1, 1}});
+        }
+    }
+
+    /**
+     * CS Tools Final Project, Rook class
+     *
+     * This class represents an enemy that moves and captures horizontally or vertically.
+     *
+     * @author Aydin Qazi
+     * @version Nov 29, 2026
+     */
+    public static class Rook extends SlidingEnemy {
+
+        public Rook(Map map) {
+            super(map, "Rook", 2, new int[][]{{-1, 0}, {1, 0}, {0, -1}, {0, 1}});
+        }
+    }
+
+    /**
+     * CS Tools Final Project, Queen class
+     *
+     * This class represents an enemy that combines the Bishop and Rook movement rules.
+     *
+     * @author Aydin Qazi
+     * @version Nov 29, 2026
+     */
+    public static class Queen extends SlidingEnemy {
+
+        public Queen(Map map) {
+            super(map, "Queen", 3, new int[][]{
+                {-1, -1}, {-1, 0}, {-1, 1}, {0, -1},
+                {0, 1}, {1, -1}, {1, 0}, {1, 1}
+            });
         }
     }
 }

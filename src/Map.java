@@ -173,6 +173,9 @@ public class Map {
                     case "Player" -> {return "V";}
                     case "Page" -> {return "P";}
                     case "Knight" -> {return "N";}
+                    case "Bishop" -> {return "B";}
+                    case "Rook" -> {return "R";}
+                    case "Queen" -> {return "Q";}
                     default -> throw new AssertionError();
                 }
             }
